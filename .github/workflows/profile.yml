@@ -16,11 +16,12 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
-      - name: Read contribution calendar
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: python3 scripts/stats.py "$GITHUB_REPOSITORY_OWNER"
-      - run: python3 scripts/explorer.py calendar.json assets
+      - name: Draw Pac-Man contribution mazes
+        run: |
+          mkdir -p assets
+          npm ci --ignore-scripts
+          node_modules/.bin/pacman-contribution-graph --platform github --username "$GITHUB_REPOSITORY_OWNER" --gameTheme github --output assets/pacman-light.svg
+          node_modules/.bin/pacman-contribution-graph --platform github --username "$GITHUB_REPOSITORY_OWNER" --gameTheme github-dark --output assets/pacman-dark.svg
       - uses: Platane/snk/svg-only@d8f6715049803e982ee5ff501b6b9b7d5deeb09b # v3
         with:
           github_user_name: ${{ github.repository_owner }}
@@ -33,7 +34,7 @@ jobs:
         run: |
           python3 - <<'PY'
           from xml.etree import ElementTree
-          for name in ['stats', 'snake-light', 'snake-dark', 'explorer-light', 'explorer-dark']:
+          for name in ['snake-light', 'snake-dark', 'pacman-light', 'pacman-dark']:
               assert ElementTree.parse(f'assets/{name}.svg').getroot().tag.endswith('svg')
           PY
           gh auth setup-git
@@ -45,8 +46,9 @@ jobs:
           else
             git switch --orphan output
           fi
+          git rm --ignore-unmatch stats.svg explorer-light.svg explorer-dark.svg
           cp assets/*.svg .
           git add -- *.svg
           git diff --cached --quiet && exit 0
-          git commit -m 'Refresh contribution artwork and statistics'
+          git commit -m 'Refresh contribution animations'
           git push origin HEAD:output
