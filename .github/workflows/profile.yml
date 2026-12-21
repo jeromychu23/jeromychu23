@@ -50,8 +50,8 @@ jobs:
           fi
           git rm --ignore-unmatch snake-light.svg snake-dark.svg
           cp assets/pacman-*.svg .
-          cp assets/fish-dark.svg walking-fish-dark.svg
-          cp assets/fish-light.svg walking-fish-light.svg
+          cp assets/fish-dark.svg stride-fish-dark.svg
+          cp assets/fish-light.svg stride-fish-light.svg
           git add -- *.svg
           git diff --cached --quiet && exit 0
           git commit -m 'Refresh contribution animations'

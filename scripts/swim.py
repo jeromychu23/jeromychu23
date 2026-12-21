@@ -22,12 +22,58 @@ PARTS = {
 }
 
 
-def move(kind, values, content, period=440):
+STRIDE_MS = 720
+
+
+def move(kind, values, content, period=STRIDE_MS):
     sequence = ';'.join(values)
     return (f'<g transform="{kind}({values[0]})">'
             f'<animateTransform attributeName="transform" type="{kind}" '
             f'values="{sequence}" dur="{period}ms" repeatCount="indefinite"/>'
             f'{content}</g>')
+
+
+# Shoulder, sleeve outline, and the hair or jacket revealed by a moving arm.
+# All coordinates are local to the corresponding original PNG.
+ARMS = {
+    'front': [
+        ('139 322', 'M127 317 Q149 308 158 338 L136 421 Q133 430 126 430 L116 440 L91 436 L80 416 Q73 402 87 380Z'),
+        ('289 322', 'M300 317 Q281 308 268 339 L288 422 Q295 432 301 430 L312 440 L336 435 L346 412 Q350 396 336 377Z'),
+    ],
+    'back': [
+        ('136 316', 'M129 296 Q151 306 147 348 L122 424 L107 434 L88 438 L67 413 Q55 396 70 376Z'),
+        ('277 316', 'M284 296 Q262 306 265 348 L289 424 L305 434 L324 438 L344 413 Q356 396 342 376Z'),
+    ],
+    'left': [
+        ('136 312', 'M105 325 Q116 285 147 294 Q166 299 167 328 L176 389 Q178 405 162 410 L158 418 L148 425 L117 424 L110 419 L110 410 Q92 405 96 386Z'),
+    ],
+}
+
+
+def arms(name):
+    clips, moving, backing = '', '', ''
+    for index, (pivot, path) in enumerate(ARMS[name]):
+        key = f'{name}-arm-{index}'
+        clips += f'<clipPath id="{key}"><path d="{path}"/></clipPath>'
+        sleeve = f'<g clip-path="url(#{key})"><use xlink:href="#sheet-{name}"/></g>'
+        if name == 'left':
+            # At heel strike the near arm trails the forward leg.
+            angles = [-17, -14, -2, 11, 17, 14, 2, -11, -17]
+            backing += ('<path fill="#6194cb" d="M108 329Q132 300 159 320L175 400'
+                        'Q159 423 112 416L94 396Z"/>'
+                        '<path fill="#497ab5" d="M108 410H163V426H108Z"/>')
+        else:
+            # Foreshorten the swing in the front and rear projections.
+            sign = 1 if index == 0 else -1
+            angles = [sign * a for a in (0, -3, -5, -4, 0, 5, 8, 6, 0)]
+            lifts = [0, -3, -4, -3, 0, -6, -11, -7, 0]
+            if index == 1:
+                angles = angles[4:] + angles[1:5]
+                lifts = lifts[4:] + lifts[1:5]
+            sleeve = move('translate', [f'0 {y}' for y in lifts], sleeve)
+            backing += f'<path fill="#485e99" stroke="#2e4077" stroke-width="1.5" d="{path}"/>'
+        moving += move('rotate', [f'{a} {pivot}' for a in angles], sleeve)
+    return clips, backing + moving
 
 
 def pose(name):
@@ -62,7 +108,10 @@ def pose(name):
     else:
         legs = move('translate', ['0 -3', '-3 -31', '0 -3', '0 0', '0 -3'], layers[1])
         legs += move('translate', ['0 -3', '0 0', '0 -3', '3 -31', '0 -3'], layers[2])
-    character = move('translate', ['0 0', '0 -10', '0 0'], legs + layers[0], 220)
+    clips, sleeves = arms(name)
+    image += clips
+    character = move('translate', ['0 0', '0 -10', '0 0'],
+                     legs + layers[0] + sleeves, STRIDE_MS // 2)
     scale = 66 / height
     x = (52 - width * scale) / 2
     return (image + f'<g id="pose-{name}" transform="translate({x} 0) scale({scale})">'
