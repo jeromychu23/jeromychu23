@@ -2,7 +2,7 @@
 PALETTE = dict(
     k='#171e46', b='#36619f', s='#6299d2', l='#96cffa', w='#fffaff',
     h='#35386d', a='#505793', v='#767ec4', f='#ffe6df', p='#ff9eaf',
-    e='#2444a1', i='#53caff', d='#22447b', t='#cee6ff',
+    e='#2444a1', i='#53caff', g='#b7ecff', n='#13101c', d='#22447b', t='#cee6ff',
 )
 
 HALF = """
@@ -24,12 +24,12 @@ ksssbssskwwkhhaaaaha
 kbbbbbsskwwkhhaaafha
 .kkkkbsskwhkhhaafffh
 ....kbsskwhkhhafffff
-....kbbskwhkffffffff
-.....kbdkwhfffffffff
-....kkddkwaffkkkkkff
-...ksbkbkhafffhhhfff
-...kbkwwkhafffhhhfff
-....ktwtkhafppffffff
+....kbbskwhkffnnnfff
+.....kbdkwhfnnnnnnff
+....kkddkwafwnnnenff
+...ksbkbkhafwnegeeff
+...kbkwwkhafwweiiiff
+....ktwtkhafppgwgfff
 ....kakkhaaakppfffff
 ...khaakhaaahkkfffff
 ...khaakhaaahbbkkkkk
