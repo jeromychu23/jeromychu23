@@ -8,10 +8,65 @@ from xml.etree import ElementTree
 ART = Path(__file__).resolve().parents[1] / 'art'
 
 
+# Paths in the original PNG coordinates. Draw the hoodie last so it covers
+# the hip joints and the tail stays in front of the boots in the rear view.
+PARTS = {
+    'front': (435, 564,
+              'M150 449 Q182 454 214 454 V564 H150 L143 480Z',
+              'M214 454 Q246 454 274 449 L285 480 V564 H214Z'),
+    'back': (410, 565,
+             'M145 450 L196 455 L204 465 V565 H133 L134 476 L151 473Z',
+             'M204 464 Q226 486 269 493 L267 565 H204Z'),
+    'left': (343, 546,
+             'M91 434 Q122 436 160 432 L157 449 L176 470 L165 546 H69 L73 490 L101 461Z'),
+}
+
+
+def move(kind, values, content, period=440):
+    sequence = ';'.join(values)
+    return (f'<g transform="{kind}({values[0]})">'
+            f'<animateTransform attributeName="transform" type="{kind}" '
+            f'values="{sequence}" dur="{period}ms" repeatCount="indefinite"/>'
+            f'{content}</g>')
+
+
 def pose(name):
+    width, height, *cuts = PARTS[name]
     png = base64.b64encode((ART / f'{name}.png').read_bytes()).decode()
-    return (f'<image id="pose-{name}" width="52" height="66" '
-            f'preserveAspectRatio="xMidYMid meet" xlink:href="data:image/png;base64,{png}"/>')
+    image = (f'<image id="sheet-{name}" width="{width}" height="{height}" '
+             f'xlink:href="data:image/png;base64,{png}"/>')
+    # A single outer contour avoids overlapping holes at the leg seam.
+    hem = {
+        'front': 'H285 V480 L274 449 Q214 459 150 449 L143 480 V564',
+        'back': 'H269 V493 Q226 486 196 455 L145 450 L151 473 L134 476 V565',
+        'left': 'H165 L176 470 L157 449 L160 432 Q122 436 91 434 L101 461 L73 490 L69 546',
+    }[name]
+    body = f'M0 0 H{width} V{height} {hem} H0Z'
+    layers = []
+    for index, path in enumerate([body, *cuts]):
+        key = f'{name}-cut-{index}'
+        image += f'<clipPath id="{key}"><path d="{path}"/></clipPath>'
+        layers.append(f'<g clip-path="url(#{key})"><use xlink:href="#sheet-{name}"/></g>')
+
+    if name == 'left':
+        # The side view has only one unobstructed boot. Offset its second
+        # instance by half a stride and shade it to indicate depth.
+        boot = layers[1]
+        far = move('rotate', ['-23 126 436', '0 126 436', '23 126 436',
+                              '4 126 436', '-23 126 436'], boot)
+        near = move('rotate', ['23 126 436', '4 126 436', '-23 126 436',
+                               '0 126 436', '23 126 436'], boot)
+        far = move('translate', ['0 -5', '0 -22', '0 -5', '0 0', '0 -5'], far)
+        near = move('translate', ['0 -5', '0 0', '0 -5', '0 -22', '0 -5'], near)
+        legs = f'<g opacity=".90">{far}</g>{near}'
+    else:
+        legs = move('translate', ['0 -3', '-3 -31', '0 -3', '0 0', '0 -3'], layers[1])
+        legs += move('translate', ['0 -3', '0 0', '0 -3', '3 -31', '0 -3'], layers[2])
+    character = move('translate', ['0 0', '0 -10', '0 0'], legs + layers[0], 220)
+    scale = 66 / height
+    x = (52 - width * scale) / 2
+    return (image + f'<g id="pose-{name}" transform="translate({x} 0) scale({scale})">'
+            f'{character}</g>')
 
 
 def directions(svg):
