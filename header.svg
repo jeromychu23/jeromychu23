@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 228" role="img" aria-label="jeromychu23 — Data engineering and developer tools">
+  <defs>
+    <linearGradient id="sky" x2="1" y2=".3">
+      <stop stop-color="#0a192b"/><stop offset="1" stop-color="#123850"/>
+    </linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#80dadf" opacity=".12"/>
+    </pattern>
+    <clipPath id="type"><rect y="139" x="48" width="540" height="50">
+      <animate attributeName="width" values="0;540;540;0" keyTimes="0;.48;.94;1" dur="8s" repeatCount="indefinite"/>
+    </rect></clipPath>
+  </defs>
+  <rect width="1000" height="228" rx="16" fill="url(#sky)"/>
+  <rect width="1000" height="228" rx="16" fill="url(#grid)"/>
+  <g fill="none" stroke="#60e3ce" opacity=".3">
+    <circle cx="812" cy="114" r="98"/><circle cx="812" cy="114" r="68"/><circle cx="812" cy="114" r="38"/>
+    <path d="M680 114H944M812 0V228"/>
+  </g>
+  <path d="M560 205Q660 201 730 148T884 66" stroke="#73f6da" stroke-width="2" fill="none" stroke-dasharray="6 7">
+    <animate attributeName="stroke-dashoffset" from="65" to="0" dur="4s" repeatCount="indefinite"/>
+  </path>
+  <circle cx="730" cy="148" r="5" fill="#ffbd70"/>
+  <path transform="translate(884 66) rotate(65)" fill="#78f7db" d="M0-32Q5-30 5-13L31 5V11L5 3L4 21L13 28V32L0 29L-13 32V28L-4 21L-5 3L-31 11V5L-5-13Q-5-30 0-32"/>
+  <g font-family="monospace">
+    <text x="50" y="54" fill="#78f7db" font-size="16" letter-spacing="3">●  FLIGHT LOG  /  GITHUB</text>
+    <text x="46" y="125" fill="#f5faff" font-size="62" font-weight="bold">jeromychu23</text>
+    <text x="50" y="175" font-size="23" fill="#bdd9ea" clip-path="url(#type)">&gt; Data engineering &amp; developer tools_</text>
+  </g>
+</svg>
