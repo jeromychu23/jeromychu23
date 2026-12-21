@@ -1,6 +1,0 @@
-{
-  "mines": ["A9", "B3", "C7", "D1", "E5", "F8", "G2", "H6", "I4"],
-  "revealed": [],
-  "status": "playing",
-  "moves": 0
-}
