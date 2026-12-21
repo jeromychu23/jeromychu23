@@ -28,13 +28,15 @@ jobs:
           outputs: |
             assets/snake-light.svg?color_snake=#1263af&color_dots=#eaf0f5,#93e5d1,#38c7ab,#009688,#036656
             assets/snake-dark.svg?palette=github-dark&color_snake=#ffb765&color_dots=#182939,#185567,#198982,#36c9ac,#74f5d7
+      - name: Animate the shark hoodie sprite along the snake path
+        run: python3 scripts/swim.py assets/snake-light.svg assets/snake-dark.svg
       - name: Publish SVGs to output
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           python3 - <<'PY'
           from xml.etree import ElementTree
-          for name in ['snake-light', 'snake-dark', 'pacman-light', 'pacman-dark']:
+          for name in ['fish-light', 'fish-dark', 'pacman-light', 'pacman-dark']:
               assert ElementTree.parse(f'assets/{name}.svg').getroot().tag.endswith('svg')
           PY
           gh auth setup-git
@@ -46,8 +48,8 @@ jobs:
           else
             git switch --orphan output
           fi
-          git rm --ignore-unmatch stats.svg explorer-light.svg explorer-dark.svg
-          cp assets/*.svg .
+          git rm --ignore-unmatch snake-light.svg snake-dark.svg
+          cp assets/fish-*.svg assets/pacman-*.svg .
           git add -- *.svg
           git diff --cached --quiet && exit 0
           git commit -m 'Refresh contribution animations'
