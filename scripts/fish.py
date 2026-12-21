@@ -24,13 +24,13 @@ ksssbssskwwkhhaaaaha
 kbbbbbsskwwkhhaaafha
 .kkkkbsskwhkhhaafffh
 ....kbsskwhkhhafffff
-....kbbskwhkfhfkkkkf
-.....kbdkwhkffkkweek
-....kkddkwakffkewwek
-...ksbkbkhakffkeeiek
-...kbkwwkhakffkiiiik
-....ktwtkhakppfkiikf
-....kakkhaaakpffffff
+....kbbskwhkfkkkkkff
+.....kbdkwhffkwwekff
+....kkddkwaffkewikff
+...ksbkbkhaffkeeikff
+...kbkwwkhaffkiiikff
+....ktwtkhaffpkiikff
+....kakkhaaakppfffff
 ...khaakhaaahkkfffff
 ...khaakhaaahbbkkkkk
 ..khaabkahahklsstwwt
@@ -61,9 +61,6 @@ kabbksssstssbssssbss
 def pose(step):
     rows = [row + row[::-1] for row in HALF]
     assert all(len(row) == 40 for row in rows)
-    for y in range(18, 24):
-        half = rows[y][:14] + rows[y][15:20] + "f"
-        rows[y] = half + half[::-1]
     rows[24] = rows[24][:19] + 'pp' + rows[24][21:]
     # Lift alternate boots and sway the long locks of hair.
     for y in range(41, len(rows)):
