@@ -1,25 +1,56 @@
-"""Reuse snk's timed head and tail paths, including its grid-clearing schedule."""
+"""Follow snk's animation using the original character sheet, embedded offline."""
+import base64
 import re
+import sys
 from pathlib import Path
-from sys import argv
-from fish import FRAMES, PALETTE
+from xml.etree import ElementTree
+
+ART = Path(__file__).resolve().parents[1] / 'art'
 
 
-def sprite(frame):
-    shapes = []
-    for key, color in PALETTE.items():
-        commands = []
-        for y, row in enumerate(frame):
-            for match in re.finditer(key + '+', row):
-                width = len(match.group())
-                commands.append(f'M{match.start()} {y}h{width}v1h-{width}z')
-        shapes.append(f'<path fill="{color}" d="{"".join(commands)}"/>')
-    return ''.join(shapes)
+def pose(name):
+    png = base64.b64encode((ART / f'{name}.png').read_bytes()).decode()
+    return (f'<image id="pose-{name}" width="52" height="66" '
+            f'preserveAspectRatio="xMidYMid meet" xlink:href="data:image/png;base64,{png}"/>')
+
+
+def directions(svg):
+    # snk groups repeated coordinates under comma-separated percentages.
+    body = svg.split('@keyframes s0{', 1)[1].split('}.s.s0', 1)[0]
+    positions = {}
+    for times, x, y in re.findall(r'([0-9.,%]+)\{transform:translate\((-?\d+)px,(-?\d+)px\)\}', body):
+        for t in times.split(','):
+            positions[float(t.rstrip('%'))] = int(x), int(y)
+    if 0 not in positions or len(positions) < 2:
+        raise ValueError('Missing snake movement keyframes')
+    positions.setdefault(100, positions[0])
+    points = sorted(positions.items())
+    turns = {}
+    facing = 'front'
+    for (t, (x, y)), (_, (nx, ny)) in zip(points, points[1:]):
+        if ny != y:
+            facing = 'back' if ny < y else 'front'
+        elif nx != x:
+            facing = 'left' if nx < x else 'right'
+        if not turns or facing != turns[next(reversed(turns))]:
+            turns[t] = facing
+    return turns
 
 
 def swim(svg):
-    if 'class="s s0"' not in svg or '.s.s0{' not in svg:
-        raise ValueError("Missing snk head animation")
+    turns = directions(svg)
+    duration = re.search(r'\.s\{[^}]*?(\d+ms)', svg)[1]
+    styles, views = [], []
+    for side in ('front', 'back', 'left', 'right'):
+        frames = ''.join(f'{t:g}%{{opacity:{int(f == side)}}}' for t, f in turns.items())
+        initial = int(side == turns[0])
+        styles.append(f'@keyframes show{side}{{{frames}100%{{opacity:{initial}}}}}')
+        styles.append(f'.{side}{{opacity:{initial};animation:show{side} {duration} steps(1,end) infinite}}')
+        source = 'left' if side == 'right' else side
+        mirror = ' transform="translate(52 0) scale(-1 1)"' if side == 'right' else ''
+        views.append(f'<g class="{side}"><use xlink:href="#pose-{source}"{mirror}/></g>')
+
+    svg = svg.replace('<svg ', '<svg xmlns:xlink="http://www.w3.org/1999/xlink" ', 1)
     svg = re.sub(r'viewBox="[^"]+" width="880" height="192"',
                  'viewBox="-52 -56 952 232" width="952" height="232"', svg)
     svg = re.sub(r'<rect class="s s\d+"[^>]+/>', '', svg)
@@ -28,15 +59,14 @@ def swim(svg):
         f'<circle cx="7" cy="6" r="{r/3}" fill="white"/></g>'
         for n, r in [(3, 3), (2, 4), (1, 5)]
     )
-    frames = ''.join(f'<g class="pose{n}">{sprite(frame)}</g>' for n, frame in enumerate(FRAMES))
-    art = f"""<style>
-    @keyframes step{{0%,49.99%{{opacity:1}}50%,100%{{opacity:0}}}}
-    .pose0,.pose1{{animation:step 360ms steps(1) infinite}}
-    .pose1{{animation-delay:-180ms;opacity:0}}
-    </style>{bubbles}<g class="s s0"><g transform="translate(-12 -21)" shape-rendering="crispEdges">{frames}</g></g>"""
-    return svg.replace('</svg>', art + '</svg>')
+    art = f"""<style>{''.join(styles)}</style>
+    <defs>{pose('front')}{pose('back')}{pose('left')}</defs>
+    {bubbles}<g class="s s0"><g transform="translate(-18 -25)">{''.join(views)}</g></g>"""
+    result = svg.replace('</svg>', art + '</svg>')
+    ElementTree.fromstring(result)
+    return result
 
 
 if __name__ == '__main__':
-    for source in map(Path, argv[1:]):
+    for source in map(Path, sys.argv[1:]):
         source.with_name(source.name.replace('snake-', 'fish-')).write_text(swim(source.read_text()))
